@@ -1,1 +1,65 @@
-# parallax-framework
+# Parallax Framework
+
+**Author a room once. Preview it in Three.js. Open it as an editable Godot scene.**
+
+[Setup and reference](docs/guide.md) · [Roadmap](docs/roadmap.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
+
+**0.1.0 · Phase 1 preview** • Node 24 • Godot 4.8 • TypeScript
+
+Parallax gives new games a common scene format. Change a dimension in JSON and both engines receive the same edit. The included Relay room uses 29 boxes, five shared materials and a perspective camera. It has no external art dependencies.
+
+```mermaid
+flowchart TD
+  A[game/scene.json] --> B[Schema and reference checks]
+  B --> C[Three.js scene]
+  C --> D[Browser preview]
+  C --> E[Expected transforms]
+  B --> F[Godot scene builder]
+  F --> G[Save and reopen main.tscn]
+  E --> H[Compare native nodes]
+  G --> H
+  H --> I[Verification report]
+```
+
+## First run
+
+Download and extract the source or clone this repository. Open a terminal in the folder containing package.json. Install Node.js 24 with npm. For native export install the standard Godot 4.8 executable and make it available as godot on PATH. [Windows and macOS examples](docs/guide.md#install).
+
+```sh
+npm ci
+npm run check
+npm run dev
+```
+
+Open the local URL printed by Vite. Expect a dark corridor with mint rails, amber floor markings and a crate on the left. Stop with Ctrl+C or use another terminal for the next commands.
+
+```sh
+npm run audit
+npm run export:godot
+```
+
+Look for **Verified 30 nodes**. Import the printed folder's project.godot in Godot, open main.tscn and press F6. Each export gets a fresh directory. Preserve any hand edits separately.
+
+## Start a game
+
+Run from a clean checkout. Pick an unused sibling directory name.
+
+```sh
+npm run scaffold -- night_shift
+cd ../night_shift
+npm ci
+npm run dev
+```
+
+The scaffold copies the current scene and toolchain. It includes project instructions and an optional assistant skill. No AI account is required. Keep private assets in your game repository.
+
+## Scope
+
+| Supported now | Planned |
+| --- | --- |
+| One flat scene, stable IDs, positions and rotations | Hierarchy, prefabs, multiple scenes |
+| Procedural boxes and shared unlit colors | GLB models, textures, lighting |
+| One perspective camera | Controllers, collision, interactions |
+| Native scene export and structural checks | Cinematics, visual tests, incremental updates |
+
+Arbitrary Three.js scripts, GLSL and existing games require adaptation. Unknown components fail validation. File-based asset import and conversion of game logic remain future work. Read the [five-phase roadmap](docs/roadmap.md) for acceptance criteria.

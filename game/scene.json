@@ -1,0 +1,698 @@
+{
+  "version": "1.0.0",
+  "id": "relay",
+  "materials": {
+    "base": "#101922",
+    "side": "#304451",
+    "wall": "#20323f",
+    "mint": "#72e3cc",
+    "amber": "#ffad54"
+  },
+  "entities": [
+    {
+      "id": "view",
+      "position": [
+        0,
+        1.65,
+        4
+      ],
+      "rotation": [
+        -5,
+        0,
+        0
+      ],
+      "components": {
+        "Camera": {
+          "fov": 60
+        }
+      }
+    },
+    {
+      "id": "floor",
+      "position": [
+        0,
+        -0.1,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            8,
+            0.2,
+            12
+          ],
+          "material": "base"
+        }
+      }
+    },
+    {
+      "id": "ceiling",
+      "position": [
+        0,
+        3.9,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            8,
+            0.2,
+            12
+          ],
+          "material": "base"
+        }
+      }
+    },
+    {
+      "id": "rear",
+      "position": [
+        0,
+        1.9,
+        -5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            8,
+            3.8,
+            0.2
+          ],
+          "material": "wall"
+        }
+      }
+    },
+    {
+      "id": "left",
+      "position": [
+        -4,
+        1.9,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            0.2,
+            3.8,
+            12
+          ],
+          "material": "side"
+        }
+      }
+    },
+    {
+      "id": "left_trim",
+      "position": [
+        -3.88,
+        1,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            0.05,
+            0.08,
+            12
+          ],
+          "material": "mint"
+        }
+      }
+    },
+    {
+      "id": "left_rib_0",
+      "position": [
+        -3.8,
+        1.9,
+        -4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            0.3,
+            3.8,
+            0.16
+          ],
+          "material": "wall"
+        }
+      }
+    },
+    {
+      "id": "left_rib_1",
+      "position": [
+        -3.8,
+        1.9,
+        -2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            0.3,
+            3.8,
+            0.16
+          ],
+          "material": "wall"
+        }
+      }
+    },
+    {
+      "id": "left_rib_2",
+      "position": [
+        -3.8,
+        1.9,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            0.3,
+            3.8,
+            0.16
+          ],
+          "material": "wall"
+        }
+      }
+    },
+    {
+      "id": "left_rib_3",
+      "position": [
+        -3.8,
+        1.9,
+        2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            0.3,
+            3.8,
+            0.16
+          ],
+          "material": "wall"
+        }
+      }
+    },
+    {
+      "id": "left_rib_4",
+      "position": [
+        -3.8,
+        1.9,
+        4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            0.3,
+            3.8,
+            0.16
+          ],
+          "material": "wall"
+        }
+      }
+    },
+    {
+      "id": "left_jamb",
+      "position": [
+        -0.92,
+        1.4,
+        -4.8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            0.08,
+            2.8,
+            0.1
+          ],
+          "material": "amber"
+        }
+      }
+    },
+    {
+      "id": "right",
+      "position": [
+        4,
+        1.9,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            0.2,
+            3.8,
+            12
+          ],
+          "material": "side"
+        }
+      }
+    },
+    {
+      "id": "right_trim",
+      "position": [
+        3.88,
+        1,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            0.05,
+            0.08,
+            12
+          ],
+          "material": "mint"
+        }
+      }
+    },
+    {
+      "id": "right_rib_0",
+      "position": [
+        3.8,
+        1.9,
+        -4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            0.3,
+            3.8,
+            0.16
+          ],
+          "material": "wall"
+        }
+      }
+    },
+    {
+      "id": "right_rib_1",
+      "position": [
+        3.8,
+        1.9,
+        -2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            0.3,
+            3.8,
+            0.16
+          ],
+          "material": "wall"
+        }
+      }
+    },
+    {
+      "id": "right_rib_2",
+      "position": [
+        3.8,
+        1.9,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            0.3,
+            3.8,
+            0.16
+          ],
+          "material": "wall"
+        }
+      }
+    },
+    {
+      "id": "right_rib_3",
+      "position": [
+        3.8,
+        1.9,
+        2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            0.3,
+            3.8,
+            0.16
+          ],
+          "material": "wall"
+        }
+      }
+    },
+    {
+      "id": "right_rib_4",
+      "position": [
+        3.8,
+        1.9,
+        4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            0.3,
+            3.8,
+            0.16
+          ],
+          "material": "wall"
+        }
+      }
+    },
+    {
+      "id": "right_jamb",
+      "position": [
+        0.92,
+        1.4,
+        -4.8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            0.08,
+            2.8,
+            0.1
+          ],
+          "material": "amber"
+        }
+      }
+    },
+    {
+      "id": "lintel",
+      "position": [
+        0,
+        2.8,
+        -4.8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            1.92,
+            0.08,
+            0.1
+          ],
+          "material": "amber"
+        }
+      }
+    },
+    {
+      "id": "door",
+      "position": [
+        0,
+        1.4,
+        -4.85
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            1.8,
+            2.8,
+            0.06
+          ],
+          "material": "base"
+        }
+      }
+    },
+    {
+      "id": "stripe_0",
+      "position": [
+        0,
+        0.01,
+        -4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            0.12,
+            0.02,
+            0.55
+          ],
+          "material": "amber"
+        }
+      }
+    },
+    {
+      "id": "stripe_1",
+      "position": [
+        0,
+        0.01,
+        -3
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            0.12,
+            0.02,
+            0.55
+          ],
+          "material": "amber"
+        }
+      }
+    },
+    {
+      "id": "stripe_2",
+      "position": [
+        0,
+        0.01,
+        -2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            0.12,
+            0.02,
+            0.55
+          ],
+          "material": "amber"
+        }
+      }
+    },
+    {
+      "id": "stripe_3",
+      "position": [
+        0,
+        0.01,
+        -1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            0.12,
+            0.02,
+            0.55
+          ],
+          "material": "amber"
+        }
+      }
+    },
+    {
+      "id": "stripe_4",
+      "position": [
+        0,
+        0.01,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            0.12,
+            0.02,
+            0.55
+          ],
+          "material": "amber"
+        }
+      }
+    },
+    {
+      "id": "stripe_5",
+      "position": [
+        0,
+        0.01,
+        1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            0.12,
+            0.02,
+            0.55
+          ],
+          "material": "amber"
+        }
+      }
+    },
+    {
+      "id": "crate",
+      "position": [
+        -1.8,
+        0.6,
+        -1
+      ],
+      "rotation": [
+        0,
+        25,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            1.2,
+            1.2,
+            1.2
+          ],
+          "material": "side"
+        }
+      }
+    },
+    {
+      "id": "band",
+      "position": [
+        -1.8,
+        0.98,
+        -1
+      ],
+      "rotation": [
+        0,
+        25,
+        0
+      ],
+      "components": {
+        "Box": {
+          "size": [
+            1.21,
+            0.08,
+            1.21
+          ],
+          "material": "mint"
+        }
+      }
+    }
+  ]
+}

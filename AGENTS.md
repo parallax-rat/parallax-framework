@@ -1,0 +1,1 @@
+Read .agents/skills/parallax-framework/SKILL.md and docs/guide.md before changing a game. Apply the portability decision rule even if no skill loader is available. Ask the project owner first if a feature falls outside the framework. Never silently drop content or reduce fidelity. Preserve user edits and keep generated builds out of version control.
