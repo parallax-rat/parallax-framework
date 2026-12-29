@@ -17,11 +17,11 @@ flowchart TD
   I --> J[Re-export without losing native work]
   classDef current fill:#126454,color:#fff,stroke:#64d8bf
   classDef future fill:#22364b,color:#fff,stroke:#91aac4
-  class A,B current
-  class C,D,E,F,G,H,I,J future
+  class A,B,C,D current
+  class E,F,G,H,I,J future
 ```
 
-Green marks the foundation preview. Blue marks planned work.
+Green marks implemented previews. Blue marks planned work.
 
 ## 1 · Foundation — active
 
@@ -39,7 +39,11 @@ Green marks the foundation preview. Blue marks planned work.
 
 **Acceptance:** A fresh checkout can reproduce the sample on both engines. Before declaring a stable release, repeat on Windows, macOS and Linux with an external asset.
 
-## 2 · Playable prototype
+## 2 · Playable prototype — preview
+
+- [x] [Relay Escape](gameplay.md) with controls, static collision and spatial audio cues
+- [x] Prefab expansion, inventory, door flags and persistent checkpoint
+- [x] Browser keyboard playthrough and 16-step cross-engine replay
 
 Define input actions, player movement, collision shapes and interaction distances. Add prefab composition, spatial audio, state flags, inventory and checkpoint serialization. Design behavior contracts and implement them separately in each engine.
 

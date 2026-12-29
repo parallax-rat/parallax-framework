@@ -1,6 +1,6 @@
 {
   "name": "parallax-framework",
-  "version": "0.4.0-preview.1",
+  "version": "0.5.0-preview.1",
   "description": "Data-driven Three.js scenes with native Godot export",
   "scripts": {
     "dev": "vite",
@@ -11,7 +11,10 @@
     "test": "node --import tsx --test tools/test.ts",
     "scaffold": "node tools/scaffold.mjs",
     "check": "npm test && npm run build",
-    "test:visual": "npm run build && node --import tsx tools/cli.ts visual"
+    "test:visual": "npm run build && node --import tsx tools/cli.ts visual",
+    "test:replay": "node --import tsx tools/cli.ts replay",
+    "build:offline": "npm run validate && node tools/offline.mjs",
+    "test:browser": "npm run build:offline && node tools/test-browser.mjs"
   },
   "keywords": [],
   "author": "",

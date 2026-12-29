@@ -69,3 +69,27 @@ jobs:
             ${{ env.STUDIO_BUILDS }}/*/godot.png
             ${{ env.STUDIO_BUILDS }}/*/diff.png
             ${{ env.STUDIO_BUILDS }}/*/visual.json
+      - name: Play Relay in Chromium and compare native checkpoints
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          export CHROME_BIN="$(command -v google-chrome)"
+          npm run scaffold -- relay_ci --puzzle
+          cd ../relay_ci
+          echo "RELAY_DIR=$PWD" >> "$GITHUB_ENV"
+          npm ci
+          npm run check
+          npm run audit
+          npm run test:replay
+          xvfb-run -a -s "-screen 0 1280x720x24" npm run test:visual
+          npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: always() && env.RELAY_DIR != ''
+        with:
+          name: relay-playthrough
+          retention-days: 14
+          path: |
+            ${{ env.RELAY_DIR }}/dist/standalone.html
+            ${{ env.RELAY_DIR }}/dist/*.png
+            ${{ env.RELAY_DIR }}/builds/*/*trace.json
+            ${{ env.RELAY_DIR }}/builds/*/visual.json

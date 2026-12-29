@@ -39,6 +39,9 @@ func _initialize():
 	var data = JSON.parse_string(FileAccess.get_file_as_string("res://input.json"))
 	var room = Node3D.new()
 	room.name = data.game.id
+	if data.game.has("gameplay"):
+		room.set_script(load("res://player.gd"))
+		room.set_meta("gameplay",data.game.gameplay)
 	var materials = {}
 	for key in data.game.materials:
 		var material = StandardMaterial3D.new()

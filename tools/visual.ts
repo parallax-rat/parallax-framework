@@ -42,7 +42,7 @@ export async function visual(
     try {
       const page = await browser.newPage({ viewport: { width, height } });
       page.on("pageerror", (e) => console.error(e));
-      await page.goto(server.resolvedUrls!.local[0]);
+      await page.goto(server.resolvedUrls!.local[0] + "?capture");
       await page
         .locator("canvas")
         .screenshot({ path: dir + "/three.png", timeout: 15000 });

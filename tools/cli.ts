@@ -22,6 +22,10 @@ if (existsSync("game/models"))
     if (file.endsWith(".glb") && !bytes.has(file))
       throw Error("Unregistered model: " + file);
   }
+if (process.argv[2] === "replay" && !game.gameplay)
+  throw Error("Run test:replay in a --puzzle scaffold");
+if (process.argv[2] === "audit" && game.gameplay)
+  console.table(game.gameplay.actors);
 if (process.argv[2] === "audit") console.table(game.models ?? {});
 const { scene, camera } = assemble(game, models);
 const lit =
@@ -86,7 +90,7 @@ const nodes = game.entities.map(({ id, components }) => {
 console.log(game.id, nodes.length, "entities validated");
 if (process.argv[2] === "audit")
   console.table(nodes.map(({ matrix, ...r }) => r));
-if (["export", "visual"].includes(process.argv[2])) {
+if (["export", "visual", "replay"].includes(process.argv[2])) {
   mkdirSync("builds", { recursive: true });
   const dir = mkdtempSync("builds/" + game.id + "-");
   console.log("Export folder", dir);
@@ -105,6 +109,7 @@ environment/defaults/default_clear_color=Color(0.062745,0.098039,0.133333,1)
   for (const [file, content] of bytes)
     writeFileSync(dir + "/" + file + ".bin", content);
   copyFileSync("tools/export.gd", dir + "/export.gd");
+  if (game.gameplay) copyFileSync("tools/player.gd", dir + "/player.gd");
   const run = (...args: string[]) =>
     execFileSync(
       process.env.GODOT_BIN || "godot",
@@ -116,6 +121,8 @@ environment/defaults/default_clear_color=Color(0.062745,0.098039,0.133333,1)
   if (report.checked !== nodes.length) throw Error("Incomplete verification");
   run("--quit-after", "2");
   console.log("Verified", report.checked, "nodes in", dir);
+  if (process.argv[2] === "replay")
+    await (await import("./replay")).replay(dir, game, run);
   if (process.argv[2] === "visual")
     await (await import("./visual")).visual(dir, camera, nodes);
 }

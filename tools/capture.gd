@@ -5,6 +5,8 @@ func _initialize():
 
 func capture():
 	var room = load("res://main.tscn").instantiate()
+	if room.has_meta("gameplay"):
+		room.testing = true
 	root.add_child(room)
 	for i in 4:
 		await RenderingServer.frame_post_draw
