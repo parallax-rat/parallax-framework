@@ -1,8 +1,17 @@
 {
-  "Box": { "three": "Mesh", "godot": "MeshInstance3D", "status": "structural" },
+  "Box": {
+    "three": "Mesh",
+    "godot": "MeshInstance3D",
+    "status": "structural"
+  },
   "Camera": {
     "three": "PerspectiveCamera",
     "godot": "Camera3D",
+    "status": "structural"
+  },
+  "Model": {
+    "three": "Group",
+    "godot": "Node3D",
     "status": "structural"
   }
 }

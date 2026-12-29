@@ -29,8 +29,9 @@ Green marks the foundation preview. Blue marks planned work.
 - [x] Versioned JSON contract, stable entity IDs and inline material assets
 - [x] Three.js preview, native Godot writer and structural verification
 - [x] Unit tests, browser bundle and CI definition
-- [ ] External GLB registry with missing-file checks and license metadata
-- [ ] Native verification on hosted CI and browser screenshot comparisons
+- [x] Static unlit external GLB registry with missing-file checks and license metadata
+- [x] Native export job for Linux CI
+- [ ] Browser screenshot comparisons and Windows/macOS verification
 - [ ] Versioned distribution and migration fixtures
 
 **Acceptance:** A fresh checkout can reproduce the sample on both engines. Before declaring a stable release, repeat on Windows, macOS and Linux with an external asset.

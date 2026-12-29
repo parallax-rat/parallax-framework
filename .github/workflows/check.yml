@@ -14,3 +14,15 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run audit
+      - name: Install Godot 4.8 from the official release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP"
+          file=Godot_v4.8-stable_linux.x86_64
+          gh release download 4.8-stable -R godotengine/godot-builds -p "$file.zip" -p SHA512-SUMS.txt
+          grep -F "$file.zip" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q "$file.zip"
+          chmod +x "$file"
+          echo "GODOT_BIN=$RUNNER_TEMP/$file" >> "$GITHUB_ENV"
+      - run: npm run export:godot

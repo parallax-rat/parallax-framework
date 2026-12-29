@@ -4,9 +4,9 @@
 
 [Setup and reference](docs/guide.md) · [Roadmap](docs/roadmap.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
 
-**0.1.0 · Phase 1 preview** • Node 24 • Godot 4.8 • TypeScript
+**0.2.0 · Phase 1 preview** • Node 24 • Godot 4.8 • TypeScript
 
-Parallax gives new games a common scene format. Change a dimension in JSON and both engines receive the same edit. The included Relay room uses 29 boxes, five shared materials and a perspective camera. It has no external art dependencies.
+Parallax gives new games a common scene format. Change a dimension in JSON and both engines receive the same edit. The included Relay room uses 29 boxes, five shared materials, a GLB beacon and a perspective camera. It has no external art dependencies.
 
 ```mermaid
 flowchart TD
@@ -38,7 +38,7 @@ npm run audit
 npm run export:godot
 ```
 
-Look for **Verified 30 nodes**. Import the printed folder's project.godot in Godot, open main.tscn and press F6. Each export gets a fresh directory. Preserve any hand edits separately.
+Look for **Verified 31 nodes**. Import the printed folder's project.godot in Godot, open main.tscn and press F6. Each export gets a fresh directory. Preserve any hand edits separately.
 
 ## Start a game
 
@@ -58,8 +58,8 @@ The scaffold copies the current scene and toolchain. It includes project instruc
 | Supported now | Planned |
 | --- | --- |
 | One flat scene, stable IDs, positions and rotations | Hierarchy, prefabs, multiple scenes |
-| Procedural boxes and shared unlit colors | GLB models, textures, lighting |
+| Boxes, shared colors and static unlit GLBs | Textures, animation, lighting |
 | One perspective camera | Controllers, collision, interactions |
 | Native scene export and structural checks | Cinematics, visual tests, incremental updates |
 
-Arbitrary Three.js scripts, GLSL and existing games require adaptation. Unknown components fail validation. File-based asset import and conversion of game logic remain future work. Read the [five-phase roadmap](docs/roadmap.md) for acceptance criteria.
+Arbitrary Three.js scripts, GLSL and existing games require adaptation. Unknown components fail validation. See the [model import guide](docs/models.md) for the supported GLB subset. Gameplay conversion remains future work. Read the [five-phase roadmap](docs/roadmap.md) for acceptance criteria.

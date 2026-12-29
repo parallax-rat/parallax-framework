@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "id": "relay",
   "materials": {
     "base": "#101922",
@@ -693,6 +693,31 @@
           "material": "mint"
         }
       }
+    },
+    {
+      "id": "marker",
+      "position": [
+        1.6,
+        0.8,
+        -1.8
+      ],
+      "rotation": [
+        0,
+        30,
+        0
+      ],
+      "components": {
+        "Model": {
+          "asset": "beacon"
+        }
+      }
     }
-  ]
+  ],
+  "models": {
+    "beacon": {
+      "file": "beacon.glb",
+      "license": "MIT",
+      "credit": "Parallax Framework contributors"
+    }
+  }
 }

@@ -1,6 +1,6 @@
 import * as T from "three";
 import type { Game } from "./core";
-export function assemble(game: Game) {
+export function assemble(game: Game, models = new Map<string, T.Group>()) {
   const scene = new T.Scene();
   scene.background = new T.Color(0x101922);
   let camera!: T.PerspectiveCamera;
@@ -14,7 +14,11 @@ export function assemble(game: Game) {
     let node: T.Object3D;
     if ("Camera" in c)
       node = camera = new T.PerspectiveCamera(c.Camera.fov, 1, 0.05, 30000);
-    else
+    else if ("Model" in c) {
+      const model = models.get(c.Model.asset);
+      if (!model) throw Error("Model not loaded: " + id);
+      node = new T.Group().add(model.clone());
+    } else
       node = new T.Mesh(
         new T.BoxGeometry(...c.Box.size),
         materials.get(c.Box.material),

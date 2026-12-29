@@ -2,7 +2,7 @@
   "type": "object",
   "properties": {
     "version": {
-      "const": "1.0.0"
+      "enum": ["1.0.0", "1.1.0"]
     },
     "id": {
       "type": "string",
@@ -86,6 +86,17 @@
                 },
                 "required": ["fov"],
                 "additionalProperties": false
+              },
+              "Model": {
+                "type": "object",
+                "required": ["asset"],
+                "properties": {
+                  "asset": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,62}$"
+                  }
+                },
+                "additionalProperties": false
               }
             },
             "additionalProperties": false
@@ -93,6 +104,34 @@
         },
         "required": ["id", "position", "rotation", "components"],
         "additionalProperties": false
+      }
+    },
+    "models": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,62}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["file", "license", "credit"],
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,80}\\.glb$"
+          },
+          "license": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 500
+          },
+          "credit": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 500
+          }
+        }
       }
     }
   },

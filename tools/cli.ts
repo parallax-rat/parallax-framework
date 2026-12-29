@@ -1,4 +1,6 @@
 import {
+  readdirSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   copyFileSync,
@@ -10,14 +12,37 @@ import { parse } from "../src/core";
 import { assemble } from "../src/three";
 import registry from "../schemas/compatibility.json";
 const game = parse(JSON.parse(readFileSync("game/scene.json", "utf8")));
-const { scene } = assemble(game);
+import { readModels } from "./read-models";
+import { Box3, Mesh } from "three";
+const bytes = new Map<string, Uint8Array>();
+const models = await readModels(game, bytes);
+// Vite bundles the entire model glob. Never ship an unregistered file.
+if (existsSync("game/models"))
+  for (const file of readdirSync("game/models")) {
+    if (file.endsWith(".glb") && !bytes.has(file))
+      throw Error("Unregistered model: " + file);
+  }
+if (process.argv[2] === "audit") console.table(game.models ?? {});
+const { scene } = assemble(game, models);
 const nodes = game.entities.map(({ id, components }) => {
   const kind = Object.keys(components)[0] as keyof typeof registry;
   const mapping = registry[kind];
   const node = scene.children.find((n) => n.name === id)!;
   if (!mapping || node.type !== mapping.three) throw Error("Unmapped " + id);
   node.updateMatrix();
-  return { id, ...mapping, matrix: node.matrix.toArray() };
+  let geometry;
+  if (kind === "Model") {
+    const box = new Box3().setFromObject(node, true);
+    let triangles = 0;
+    node.traverse((n) => {
+      if (n instanceof Mesh)
+        triangles +=
+          (n.geometry.index ?? n.geometry.attributes.position).count / 3;
+    });
+    if (!triangles || box.isEmpty()) throw Error("Empty geometry on " + id);
+    geometry = { min: box.min.toArray(), max: box.max.toArray(), triangles };
+  }
+  return { id, geometry, ...mapping, matrix: node.matrix.toArray() };
 });
 console.log(game.id, nodes.length, "entities validated");
 if (process.argv[2] === "audit")
@@ -38,6 +63,8 @@ environment/defaults/default_clear_color=Color(0.062745,0.098039,0.133333,1)
 `,
   );
   writeFileSync(dir + "/input.json", JSON.stringify({ game, nodes }));
+  for (const [file, content] of bytes)
+    writeFileSync(dir + "/" + file + ".bin", content);
   copyFileSync("tools/export.gd", dir + "/export.gd");
   const run = (...args: string[]) =>
     execFileSync(

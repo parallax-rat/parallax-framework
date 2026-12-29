@@ -3,6 +3,22 @@ extends SceneTree
 func vec(a: Array) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
 
+func own_children(node, room):
+	for child in node.get_children():
+		child.owner = room
+		own_children(child, room)
+
+func measure(node, parent_transform, stats):
+	var t = parent_transform * node.transform
+	if node is MeshInstance3D:
+		var faces = node.mesh.get_faces()
+		stats.triangles += faces.size() / 3
+		for v in faces:
+			stats.low = stats.low.min(t * v)
+			stats.high = stats.high.max(t * v)
+	for child in node.get_children():
+		measure(child, t, stats)
+
 func _initialize():
 	quit(1)
 	var data = JSON.parse_string(FileAccess.get_file_as_string("res://input.json"))
@@ -21,6 +37,18 @@ func _initialize():
 			n.fov = e.components.Camera.fov
 			n.far = 30000
 			n.current = true
+		elif e.components.has("Model"):
+			var doc = GLTFDocument.new()
+			var state = GLTFState.new()
+			var path = "res://" + data.game.models[e.components.Model.asset].file + ".bin"
+			if doc.append_from_buffer(FileAccess.get_file_as_bytes(path), "res://", state) != OK:
+				push_error("GLB import failed on " + e.id)
+				return
+			n = Node3D.new()
+			var model = doc.generate_scene(state)
+			if model == null:
+				return
+			n.add_child(model)
 		elif e.components.has("Box"):
 			n = MeshInstance3D.new()
 			n.mesh = BoxMesh.new()
@@ -34,6 +62,7 @@ func _initialize():
 		n.rotation_degrees = vec(e.rotation)
 		room.add_child(n)
 		n.owner = room
+		own_children(n, room)
 	var packed = PackedScene.new()
 	if packed.pack(room) != OK or ResourceSaver.save(packed, "res://main.tscn") != OK:
 		return
@@ -53,6 +82,13 @@ func _initialize():
 			return
 		if node is Camera3D:
 			if not is_equal_approx(node.fov, e.components.Camera.fov):
+				return
+		elif e.components.has("Model"):
+			var stats = {"triangles":0,"low":Vector3.INF,"high":-Vector3.INF}
+			measure(node, Transform3D.IDENTITY, stats)
+			var g = expected.geometry
+			if stats.triangles == 0 or stats.triangles != g.triangles or not stats.low.is_equal_approx(vec(g.min)) or not stats.high.is_equal_approx(vec(g.max)):
+				push_error("Geometry mismatch on " + e.id)
 				return
 		else:
 			var box = e.components.Box

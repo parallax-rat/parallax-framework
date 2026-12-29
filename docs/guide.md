@@ -42,11 +42,11 @@ npm run export:godot
 | run audit | Also prints IDs, engine classes and structural status |
 | test | Runs the Node test suite with TypeScript loading |
 | run build | Checks types and bundles the preview in dist/ |
-| run check | Runs validate, test and build in order |
+| run check | Runs tests, then builds with validation |
 | run export:godot | Validates, generates a project, compares nodes and starts Godot for two frames |
 | run scaffold -- game_id | Copies the current template into an unused sibling directory |
 
-GitHub Actions runs check and audit. Native verification currently runs locally. The Vite bundle may trigger a size warning from the Three.js dependency. Track download cost before shipping.
+GitHub Actions runs check, audit and a headless Godot 4.8 export on Linux. The Vite bundle may trigger a size warning from the Three.js dependency. Track download cost before shipping.
 
 ## First edit
 
@@ -66,22 +66,22 @@ GitHub Actions runs check and audit. Native verification currently runs locally.
 }
 ```
 
-5. Run npm run check and npm run export:godot. Expect 31 nodes. Open the new main.tscn and inspect step under the root. Match the camera preview to the browser at the same aspect ratio.
+5. Run npm run check and npm run export:godot. Expect 32 nodes. Open the new main.tscn and inspect step under the root. Match the camera preview to the browser at the same aspect ratio.
 6. For a failure test change side on the new step to missing. Validation must identify step. Restore side and rerun before committing.
 
-## Format 1.0.0
+## Format 1.1.0
 
 [Schema](../schemas/game.json) defines the wire format. [Core](../src/core.ts) adds cross-reference checks. Unknown keys are errors. Schema version and framework release version are independent.
 
 | Field | Contract |
 |---|---|
-| version | Exact string 1.0.0. Migrations require explicit tooling |
+| version | Use 1.1.0 for the optional [models registry](models.md). Legacy 1.0.0 files without models still load |
 | id | Scene ID. IDs begin with a lowercase ASCII letter, followed by lowercase letters, digits or underscores, up to 63 characters total |
 | materials | Inline asset registry keyed by ID. Values are six-digit sRGB hex colors beginning with # |
 | entities | Ordered list with unique IDs. Each becomes a direct child of the root |
 | position | Three world coordinates in meters, each between -10000 and 10000 |
 | rotation | Degrees in [x,y,z] order, each between -360 and 360. Both adapters use YXZ Euler composition |
-| components | Exactly one of Box or Camera per entity in this version |
+| components | Exactly one of Box, Model or Camera per entity in this version |
 | Box.size | Full dimensions along local axes. Each must be positive and at most 10000 meters. Pivot at center |
 | Box.material | Existing key in materials. Colors are unlit |
 | Camera.fov | Vertical degrees from 5 to 150. Exactly one camera per scene |
@@ -92,7 +92,7 @@ Use a right-handed frame with +Y up, +X right and camera forward along -Z at zer
 
 [CLI](../tools/cli.ts) assembles the Three scene without a browser, records its column-major matrices and resolves each component against the [registry](../schemas/compatibility.json). It creates builds/ID-randomSuffix containing project.godot, input.json and export.gd. Godot creates native nodes, assigns scene ownership and saves a PackedScene. The scene uses built-in resources and runs without Node or a JavaScript interpreter.
 
-[Native verifier](../tools/export.gd) reopens main.tscn ignoring the resource cache. It checks child count and order, names, classes, transforms against Three matrices, dimensions, material colors and vertical FOV against source data. report.json records engine version and checked count. Treat only a successful CLI exit as completion. Failed exports can leave diagnostic folders. The report precedes the two-frame smoke launch.
+[Native verifier](../tools/export.gd) reopens main.tscn ignoring the resource cache. It checks child count and order, names, classes, transforms against Three matrices, dimensions, material colors and vertical FOV against source data. For Model nodes it also compares triangle counts and world bounds with Three.js. report.json records engine version and checked count. Treat only a successful CLI exit as completion. Failed exports can leave diagnostic folders. The report precedes the two-frame smoke launch.
 
 Structural status means the mapping has checks. It does not certify pixel equivalence, physics or performance. The renderer, display color management and viewport aspect can affect appearance. The audit covers declared entities only. Arbitrary source edits require code review.
 
