@@ -170,3 +170,86 @@ test("localized missing texture fails despite a passing frame", () => {
   assert.ok(compare(a, b, diff, [0, 0, 100, 100], 0.025).pass);
   assert.ok(!compare(a, b, diff, [0, 0, 10, 10], 0.08).pass);
 });
+
+import { studio } from "./studio.mjs";
+import {
+  DirectionalLight,
+  SpotLight,
+  PointLight,
+  MeshStandardMaterial,
+  Vector3,
+} from "three";
+test("lighting studio preserves light controls and negative Z aim", async () => {
+  const game = parse(studio("studio"));
+  const models = await loadModels(game, async () => beacon("png", true));
+  const { scene } = assemble(game, models);
+  const spot = scene.getObjectByName("accent");
+  const point = scene.getObjectByName("fill");
+  const sun = scene.getObjectByName("sun");
+  assert.ok(
+    spot instanceof SpotLight &&
+      point instanceof PointLight &&
+      sun instanceof DirectionalLight,
+  );
+  assert.deepEqual(
+    [
+      spot.distance,
+      point.distance,
+      sun.castShadow,
+      spot.castShadow,
+      point.castShadow,
+    ],
+    [7, 6, true, true, false],
+  );
+  assert.equal(spot.angle, (27 * Math.PI) / 180);
+  assert.deepEqual(spot.target.position.toArray(), [0, 0, -1]);
+  assert.ok(
+    spot.target
+      .getWorldPosition(new Vector3())
+      .distanceTo(new Vector3(0, 1, 0)) <
+      spot.position.distanceTo(new Vector3(0, 1, 0)),
+  );
+  const mesh = models.get("beacon")!.children[0] as Mesh;
+  const mat = mesh.material;
+  assert.ok(
+    mat instanceof MeshStandardMaterial &&
+      mat.map &&
+      mat.normalMap &&
+      mat.emissiveMap &&
+      mat.roughnessMap &&
+      mat.metalnessMap,
+  );
+});
+for (const [key, value] of Object.entries({
+  angle: 90,
+  range: 0,
+  shadows: 1,
+  color: "red",
+  intensity: -1,
+})) {
+  test("reject invalid light " + key, () => {
+    const s = parse(studio("studio"));
+    Object.assign(
+      s.entities.find((e) => "SpotLight" in e.components)!.components as object,
+      {
+        SpotLight: {
+          color: "#ffffff",
+          shadows: true,
+          intensity: 1,
+          angle: 45,
+          range: 6,
+          [key]: value,
+        },
+      },
+    );
+    assert.throws(() => parse(s));
+  });
+}
+test("reject incompatible lighting schema", () =>
+  assert.throws(() => parse({ ...parse(studio("studio")), version: "1.1.0" })));
+test("reject invalid tone mapper", () => {
+  const s = parse(studio("studio"));
+  assert.throws(() =>
+    parse({ ...s, environment: { ...s.environment, toneMapping: "unknown" } }),
+  );
+});

@@ -1,6 +1,6 @@
 {
   "name": "parallax-framework",
-  "version": "0.3.0",
+  "version": "0.4.0-preview.1",
   "description": "Data-driven Three.js scenes with native Godot export",
   "scripts": {
     "dev": "vite",

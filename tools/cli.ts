@@ -24,6 +24,21 @@ if (existsSync("game/models"))
   }
 if (process.argv[2] === "audit") console.table(game.models ?? {});
 const { scene, camera } = assemble(game, models);
+const lit =
+  !!game.environment ||
+  Object.values(game.materials).some((m) => typeof m !== "string") ||
+  game.entities.some((e) => Object.keys(e.components)[0].endsWith("Light")) ||
+  [...models.values()].some((root) => {
+    let pbr = false;
+    root.traverse((n) => {
+      if (n instanceof Mesh && n.material.isMeshStandardMaterial) pbr = true;
+    });
+    return pbr;
+  });
+if (lit)
+  console.warn(
+    "Experimental lighting: Forward+ required. Verify renders with npm run test:visual before distribution.",
+  );
 const nodes = game.entities.map(({ id, components }) => {
   const kind = Object.keys(components)[0] as keyof typeof registry;
   const mapping = registry[kind];
@@ -35,8 +50,24 @@ const nodes = game.entities.map(({ id, components }) => {
     const box = new Box3().setFromObject(node, true);
     let triangles = 0;
     let textured = 0;
+    const surfaces: string[] = [];
     node.traverse((n) => {
-      if (n instanceof Mesh && n.material.map) textured++;
+      if (n instanceof Mesh) {
+        const m = n.material;
+        const signature = [
+          m.isMeshStandardMaterial,
+          m.map,
+          m.metalnessMap,
+          m.roughnessMap,
+          m.normalMap,
+          m.emissiveMap,
+          m.aoMap,
+        ]
+          .map((v) => (v ? "1" : "0"))
+          .join("");
+        if (signature.slice(1).includes("1")) textured++;
+        surfaces.push(signature);
+      }
       if (n instanceof Mesh)
         triangles +=
           (n.geometry.index ?? n.geometry.attributes.position).count / 3;
@@ -47,6 +78,7 @@ const nodes = game.entities.map(({ id, components }) => {
       max: box.max.toArray(),
       triangles,
       textured,
+      surfaces: surfaces.sort(),
     };
   }
   return { id, geometry, ...mapping, matrix: node.matrix.toArray() };
@@ -65,7 +97,7 @@ if (["export", "visual"].includes(process.argv[2])) {
 config/name="${game.id}"
 run/main_scene="res://main.tscn"
 [rendering]
-renderer/rendering_method="gl_compatibility"
+renderer/rendering_method="${lit ? "forward_plus" : "gl_compatibility"}"
 environment/defaults/default_clear_color=Color(0.062745,0.098039,0.133333,1)
 `,
   );

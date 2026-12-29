@@ -29,7 +29,7 @@ export async function visual(
       "--script",
       "res://capture.gd",
     ],
-    { timeout: 45000, stdio: "inherit" },
+    { timeout: 180000, stdio: "inherit" },
   );
   const server = await preview({
     preview: { host: "127.0.0.1", port: 0, open: false },

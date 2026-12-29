@@ -2,7 +2,7 @@
   "type": "object",
   "properties": {
     "version": {
-      "enum": ["1.0.0", "1.1.0"]
+      "enum": ["1.0.0", "1.1.0", "1.2.0"]
     },
     "id": {
       "type": "string",
@@ -15,8 +15,37 @@
         "pattern": "^[a-z][a-z0-9_]{0,62}$"
       },
       "additionalProperties": {
-        "type": "string",
-        "pattern": "^#[a-fA-F0-9]{6}$"
+        "oneOf": [
+          {
+            "type": "string",
+            "pattern": "^#[a-fA-F0-9]{6}$"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "color": {
+                "type": "string",
+                "pattern": "^#[a-fA-F0-9]{6}$"
+              },
+              "metallic": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "roughness": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "emissive": {
+                "type": "string",
+                "pattern": "^#[a-fA-F0-9]{6}$"
+              }
+            },
+            "required": ["color", "metallic", "roughness", "emissive"],
+            "additionalProperties": false
+          }
+        ]
       }
     },
     "entities": {
@@ -97,6 +126,78 @@
                   }
                 },
                 "additionalProperties": false
+              },
+              "PointLight": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[a-fA-F0-9]{6}$"
+                  },
+                  "intensity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10000
+                  },
+                  "shadows": {
+                    "type": "boolean"
+                  },
+                  "range": {
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 10000
+                  }
+                },
+                "required": ["color", "intensity", "shadows", "range"],
+                "additionalProperties": false
+              },
+              "SpotLight": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[a-fA-F0-9]{6}$"
+                  },
+                  "intensity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10000
+                  },
+                  "shadows": {
+                    "type": "boolean"
+                  },
+                  "range": {
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 10000
+                  },
+                  "angle": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 89
+                  }
+                },
+                "required": ["color", "intensity", "shadows", "range", "angle"],
+                "additionalProperties": false
+              },
+              "DirectionalLight": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[a-fA-F0-9]{6}$"
+                  },
+                  "intensity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10000
+                  },
+                  "shadows": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["color", "intensity", "shadows"],
+                "additionalProperties": false
               }
             },
             "additionalProperties": false
@@ -133,6 +234,30 @@
           }
         }
       }
+    },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "ambient": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "intensity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "exposure": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 20
+        },
+        "toneMapping": {
+          "enum": ["linear", "aces"]
+        }
+      },
+      "required": ["ambient", "intensity", "exposure", "toneMapping"],
+      "additionalProperties": false
     }
   },
   "required": ["version", "id", "materials", "entities"],

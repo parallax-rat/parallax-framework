@@ -1,4 +1,4 @@
-import { WebGLRenderer } from "three";
+import { WebGLRenderer, ACESFilmicToneMapping, LinearToneMapping } from "three";
 import data from "../game/scene.json";
 import { parse } from "./core";
 import { assemble } from "./three";
@@ -19,6 +19,16 @@ try {
     }),
   );
   const renderer = new WebGLRenderer({ antialias: true });
+  renderer.shadowMap.enabled = game.entities.some(({ components: c }) =>
+    Object.values(c).some((v) => "shadows" in v && v.shadows),
+  );
+  if (game.environment) {
+    renderer.toneMapping =
+      game.environment.toneMapping === "aces"
+        ? ACESFilmicToneMapping
+        : LinearToneMapping;
+    renderer.toneMappingExposure = game.environment.exposure;
+  }
   document.body.append(renderer.domElement);
   function draw() {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));

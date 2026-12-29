@@ -1,3 +1,4 @@
+import { writeStudio } from "./studio.mjs";
 import { mkdirSync, cpSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 const id = process.argv[2];
@@ -28,4 +29,5 @@ const path = join(dir, "game/scene.json");
 const data = JSON.parse(readFileSync(path, "utf8"));
 data.id = id;
 writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
+if (process.argv[3] === "--studio") writeStudio(dir, id);
 console.log("Created " + dir + " — enter that directory and run npm ci");

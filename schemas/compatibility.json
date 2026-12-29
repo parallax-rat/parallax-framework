@@ -13,5 +13,20 @@
     "three": "Group",
     "godot": "Node3D",
     "status": "structural"
+  },
+  "PointLight": {
+    "three": "PointLight",
+    "godot": "OmniLight3D",
+    "status": "structural"
+  },
+  "SpotLight": {
+    "three": "SpotLight",
+    "godot": "SpotLight3D",
+    "status": "structural"
+  },
+  "DirectionalLight": {
+    "three": "DirectionalLight",
+    "godot": "DirectionalLight3D",
+    "status": "structural"
   }
 }

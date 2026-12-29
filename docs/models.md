@@ -33,9 +33,9 @@ The multicolored beacon in Relay is an eight-triangle model authored for this re
 
 ## Preparing art
 
-Use a single glTF 2.0 binary scene with an embedded buffer. Export triangle meshes with opaque KHR_materials_unlit materials and solid base colors or an embedded PNG or JPEG base-color map using TEXCOORD_0. Apply transforms as needed in your modeling tool. Keep local origins meaningful and model in meters. Avoid unused vertices. Name files using lowercase ASCII letters, digits, underscores and hyphens, starting with a letter and ending in .glb. No subdirectories, network paths or symlinks. Keep unrelated models outside game/models because Vite collects the folder.
+Use a single glTF 2.0 binary scene with an embedded buffer. Export triangle meshes with [metallic-roughness](lighting.md) or opaque KHR_materials_unlit materials and solid base colors or an embedded PNG or JPEG base-color map using TEXCOORD_0. Apply transforms as needed in your modeling tool. Keep local origins meaningful and model in meters. Avoid unused vertices. Name files using lowercase ASCII letters, digits, underscores and hyphens, starting with a letter and ending in .glb. No subdirectories, network paths or symlinks. Keep unrelated models outside game/models because Vite collects the folder.
 
-This profile excludes PBR shading, normal, emissive, occlusion and metallic-roughness maps, vertex colors, cameras, animation, skinning, morph targets, compression extensions and external resources. Preserve source art. Discuss a new mapping before accepting any fidelity loss. The license and credit fields are declarations. Validation checks presence only.
+This profile excludes vertex colors, cameras, animation, skinning, morph targets, compression extensions and external resources. Preserve source art. Discuss a new mapping before accepting any fidelity loss. The license and credit fields are declarations. Validation checks presence only.
 
 ## What the checks prove
 
