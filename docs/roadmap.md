@@ -33,6 +33,7 @@ Green marks the foundation preview. Blue marks planned work.
 - [x] Native export job for Linux CI
 - [x] Browser and Godot screenshot comparison for the sample room
 - [x] Embedded PNG and JPEG base-color maps
+- [x] Experimental [lighting studio](lighting.md) and PBR map verification
 - [ ] Windows and macOS verification
 - [ ] Versioned distribution and migration fixtures
 

@@ -4,7 +4,7 @@
 
 [Setup and reference](docs/guide.md) · [Roadmap](docs/roadmap.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
 
-**0.3.0 · Phase 1 preview** • Node 24 • Godot 4.8 • TypeScript
+**0.4.0-preview.1 · Phase 1 preview** • Node 24 • Godot 4.8 • TypeScript
 
 Parallax gives new games a common scene format. Change a dimension in JSON and both engines receive the same edit. The included Relay room uses 29 boxes, five shared materials, a GLB beacon and a perspective camera. It has no external art dependencies.
 
@@ -20,6 +20,10 @@ flowchart TD
   G --> H
   H --> I[Verification report]
 ```
+
+## Lighting preview
+
+Try the [PBR lighting studio](docs/lighting.md) with `npm run scaffold -- light_lab --studio`. Compare linear and ACES renders, inspect native lights and shadows, and verify embedded material maps. The default Relay scene remains unlit.
 
 ## First run
 
@@ -58,7 +62,7 @@ The scaffold copies the current scene and toolchain. It includes project instruc
 | Supported now | Planned |
 | --- | --- |
 | One flat scene, stable IDs, positions and rotations | Hierarchy, prefabs, multiple scenes |
-| Boxes and unlit GLBs with embedded PNG or JPEG | PBR, animation, lighting |
+| Unlit and PBR materials, three light types and shadows | Animation and HDR environments |
 | One perspective camera | Controllers, collision, interactions |
 | Native export, structural and [visual tests](docs/visual.md) | Cinematics, incremental updates |
 

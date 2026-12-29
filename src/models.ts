@@ -55,34 +55,37 @@ export function inspect(bytes: Uint8Array) {
     )
       throw Error("Image signature mismatch");
   }
-  for (const mat of d.materials ?? []) {
-    if (
-      mat.normalTexture ||
-      mat.occlusionTexture ||
-      mat.emissiveTexture ||
-      mat.pbrMetallicRoughness?.metallicRoughnessTexture
-    )
-      throw Error("Only base color maps are supported");
-  }
   for (const m of d.meshes)
     for (const p of m.primitives) {
       const mat = d.materials?.[p.material];
-      const map = mat?.pbrMetallicRoughness?.baseColorTexture;
       if (
-        map &&
-        ((map.texCoord ?? 0) !== 0 ||
-          p.attributes.TEXCOORD_0 === undefined ||
-          !d.images?.[d.textures?.[map.index]?.source])
-      )
-        throw Error("Base color needs an embedded image and UV0");
-      if (
+        !mat ||
         (p.mode ?? 4) !== 4 ||
         p.targets ||
         p.attributes.COLOR_0 !== undefined ||
-        !mat?.extensions?.KHR_materials_unlit ||
         (mat.alphaMode ?? "OPAQUE") !== "OPAQUE"
       )
-        throw Error("Expected opaque unlit triangles");
+        throw Error("Expected opaque triangles with a material");
+      const mr = mat.pbrMetallicRoughness;
+      const maps = [
+        mr?.metallicRoughnessTexture,
+        mat.normalTexture,
+        mat.emissiveTexture,
+        mat.occlusionTexture,
+      ];
+      if (mat.extensions?.KHR_materials_unlit && maps.some(Boolean))
+        throw Error("Unlit materials cannot carry lighting maps");
+      if (mat.normalTexture && p.attributes.NORMAL === undefined)
+        throw Error("Normal maps require vertex normals");
+      for (const map of [...maps, mr?.baseColorTexture]) {
+        if (
+          map &&
+          ((map.texCoord ?? 0) !== 0 ||
+            p.attributes.TEXCOORD_0 === undefined ||
+            !d.images?.[d.textures?.[map.index]?.source])
+        )
+          throw Error("Material maps need embedded images and UV0");
+      }
     }
 }
 export async function loadModels(

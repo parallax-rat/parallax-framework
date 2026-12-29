@@ -1,1 +1,1 @@
-export function beacon(format?:string):Buffer;
+export function beacon(format?: string, lit?: boolean): Buffer;
