@@ -1,5 +1,5 @@
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import type { Group } from "three";
+import { LoadingManager, type Group } from "three";
 import type { Game } from "./core";
 
 // Reject secondary requests and unsupported content before invoking either loader.
@@ -22,8 +22,6 @@ export function inspect(bytes: Uint8Array) {
   if (
     d.buffers?.length !== 1 ||
     "uri" in d.buffers[0] ||
-    d.images ||
-    d.textures ||
     d.skins ||
     d.animations ||
     d.cameras ||
@@ -39,9 +37,44 @@ export function inspect(bytes: Uint8Array) {
       throw Error("Unsupported GLB extension");
     return value;
   });
+  for (const img of d.images ?? []) {
+    if (
+      "uri" in img ||
+      !Number.isInteger(img.bufferView) ||
+      !["image/png", "image/jpeg"].includes(img.mimeType)
+    )
+      throw Error("Only embedded PNG or JPEG images are supported");
+    const view = d.bufferViews?.[img.bufferView];
+    if (!view || view.buffer !== 0) throw Error("Invalid image buffer");
+    const start = end + 8 + (view.byteOffset ?? 0);
+    const image = bytes.subarray(start, start + view.byteLength);
+    if (
+      !(img.mimeType === "image/png"
+        ? image[0] === 137 && image[1] === 80
+        : image[0] === 255 && image[1] === 216)
+    )
+      throw Error("Image signature mismatch");
+  }
+  for (const mat of d.materials ?? []) {
+    if (
+      mat.normalTexture ||
+      mat.occlusionTexture ||
+      mat.emissiveTexture ||
+      mat.pbrMetallicRoughness?.metallicRoughnessTexture
+    )
+      throw Error("Only base color maps are supported");
+  }
   for (const m of d.meshes)
     for (const p of m.primitives) {
       const mat = d.materials?.[p.material];
+      const map = mat?.pbrMetallicRoughness?.baseColorTexture;
+      if (
+        map &&
+        ((map.texCoord ?? 0) !== 0 ||
+          p.attributes.TEXCOORD_0 === undefined ||
+          !d.images?.[d.textures?.[map.index]?.source])
+      )
+        throw Error("Base color needs an embedded image and UV0");
       if (
         (p.mode ?? 4) !== 4 ||
         p.targets ||
@@ -61,10 +94,12 @@ export async function loadModels(
     try {
       const bytes = await read(file);
       inspect(bytes);
-      const result = await new GLTFLoader().parseAsync(
-        new Uint8Array(bytes).buffer,
-        "",
-      );
+      const loader = new GLTFLoader();
+      const failures: string[] = [];
+      loader.manager = new LoadingManager();
+      loader.manager.onError = (url) => failures.push(url);
+      const result = await loader.parseAsync(new Uint8Array(bytes).buffer, "");
+      if (failures.length) throw Error("Texture decode failed");
       models.set(id, result.scene);
     } catch (e) {
       throw Error(file + ": " + String(e));

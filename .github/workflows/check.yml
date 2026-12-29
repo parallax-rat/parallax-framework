@@ -26,3 +26,19 @@ jobs:
           chmod +x "$file"
           echo "GODOT_BIN=$RUNNER_TEMP/$file" >> "$GITHUB_ENV"
       - run: npm run export:godot
+      - name: Compare Chromium and Godot frames
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          export CHROME_BIN="$(command -v google-chrome)"
+          xvfb-run -a -s "-screen 0 1280x720x24" npm run test:visual
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: render-comparison
+          retention-days: 14
+          path: |
+            builds/*/three.png
+            builds/*/godot.png
+            builds/*/diff.png
+            builds/*/visual.json

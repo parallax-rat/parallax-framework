@@ -44,6 +44,7 @@ npm run export:godot
 | run build | Checks types and bundles the preview in dist/ |
 | run check | Runs tests, then builds with validation |
 | run export:godot | Validates, generates a project, compares nodes and starts Godot for two frames |
+| run test:visual | [Compare browser and Godot captures](visual.md) after building and exporting |
 | run scaffold -- game_id | Copies the current template into an unused sibling directory |
 
 GitHub Actions runs check, audit and a headless Godot 4.8 export on Linux. The Vite bundle may trigger a size warning from the Three.js dependency. Track download cost before shipping.
@@ -92,7 +93,7 @@ Use a right-handed frame with +Y up, +X right and camera forward along -Z at zer
 
 [CLI](../tools/cli.ts) assembles the Three scene without a browser, records its column-major matrices and resolves each component against the [registry](../schemas/compatibility.json). It creates builds/ID-randomSuffix containing project.godot, input.json and export.gd. Godot creates native nodes, assigns scene ownership and saves a PackedScene. The scene uses built-in resources and runs without Node or a JavaScript interpreter.
 
-[Native verifier](../tools/export.gd) reopens main.tscn ignoring the resource cache. It checks child count and order, names, classes, transforms against Three matrices, dimensions, material colors and vertical FOV against source data. For Model nodes it also compares triangle counts and world bounds with Three.js. report.json records engine version and checked count. Treat only a successful CLI exit as completion. Failed exports can leave diagnostic folders. The report precedes the two-frame smoke launch.
+[Native verifier](../tools/export.gd) reopens main.tscn ignoring the resource cache. It checks child count and order, names, classes, transforms against Three matrices, dimensions, material colors and vertical FOV against source data. For Model nodes it also compares textured surface counts, triangle counts and world bounds with Three.js. report.json records engine version and checked count. Treat only a successful CLI exit as completion. Failed exports can leave diagnostic folders. The report precedes the two-frame smoke launch.
 
 Structural status means the mapping has checks. It does not certify pixel equivalence, physics or performance. The renderer, display color management and viewport aspect can affect appearance. The audit covers declared entities only. Arbitrary source edits require code review.
 

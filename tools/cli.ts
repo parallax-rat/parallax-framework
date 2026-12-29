@@ -23,7 +23,7 @@ if (existsSync("game/models"))
       throw Error("Unregistered model: " + file);
   }
 if (process.argv[2] === "audit") console.table(game.models ?? {});
-const { scene } = assemble(game, models);
+const { scene, camera } = assemble(game, models);
 const nodes = game.entities.map(({ id, components }) => {
   const kind = Object.keys(components)[0] as keyof typeof registry;
   const mapping = registry[kind];
@@ -34,20 +34,27 @@ const nodes = game.entities.map(({ id, components }) => {
   if (kind === "Model") {
     const box = new Box3().setFromObject(node, true);
     let triangles = 0;
+    let textured = 0;
     node.traverse((n) => {
+      if (n instanceof Mesh && n.material.map) textured++;
       if (n instanceof Mesh)
         triangles +=
           (n.geometry.index ?? n.geometry.attributes.position).count / 3;
     });
     if (!triangles || box.isEmpty()) throw Error("Empty geometry on " + id);
-    geometry = { min: box.min.toArray(), max: box.max.toArray(), triangles };
+    geometry = {
+      min: box.min.toArray(),
+      max: box.max.toArray(),
+      triangles,
+      textured,
+    };
   }
   return { id, geometry, ...mapping, matrix: node.matrix.toArray() };
 });
 console.log(game.id, nodes.length, "entities validated");
 if (process.argv[2] === "audit")
   console.table(nodes.map(({ matrix, ...r }) => r));
-if (process.argv[2] === "export") {
+if (["export", "visual"].includes(process.argv[2])) {
   mkdirSync("builds", { recursive: true });
   const dir = mkdtempSync("builds/" + game.id + "-");
   console.log("Export folder", dir);
@@ -77,4 +84,6 @@ environment/defaults/default_clear_color=Color(0.062745,0.098039,0.133333,1)
   if (report.checked !== nodes.length) throw Error("Incomplete verification");
   run("--quit-after", "2");
   console.log("Verified", report.checked, "nodes in", dir);
+  if (process.argv[2] === "visual")
+    await (await import("./visual")).visual(dir, camera, nodes);
 }

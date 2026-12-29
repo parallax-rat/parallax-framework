@@ -122,3 +122,51 @@ test("reject embedded external references before loading", () => {
   buf.write(json.padEnd(end - 20), 20);
   assert.throws(() => inspect(buf), /self-contained/);
 });
+
+import { compare } from "./compare";
+import { PNG } from "pngjs";
+import { loadModels } from "../src/models";
+import { beacon } from "./texture-fixture.mjs";
+import { Mesh, MeshBasicMaterial } from "three";
+for (const format of ["png", "jpeg"]) {
+  test("decode embedded " + format, async () => {
+    const models = await loadModels(example(asset), async () => beacon(format));
+    const mesh = models.get("model")!.children[0] as Mesh;
+    assert.ok(mesh.material instanceof MeshBasicMaterial && mesh.material.map);
+
+    const { width, height } = mesh.material.map.image as {
+      width: number;
+      height: number;
+    };
+    assert.deepEqual([width, height], [64, 64]);
+  });
+}
+for (const [key, value] of Object.entries({
+  uri: "outside.png",
+  mimeType: "image/webp",
+})) {
+  test("reject image " + key, () => {
+    const bytes = beacon();
+    const end = 20 + bytes.readUInt32LE(12);
+    const doc = JSON.parse(bytes.subarray(20, end).toString());
+    doc.images[0][key] = value;
+    delete doc.accessors[0].max;
+    delete doc.accessors[0].min;
+    const json = JSON.stringify(doc);
+    assert.ok(json.length <= end - 20);
+    bytes.write(json.padEnd(end - 20), 20);
+    assert.throws(() => inspect(bytes), /embedded PNG/);
+  });
+}
+test("localized missing texture fails despite a passing frame", () => {
+  const frame = () => new PNG({ width: 100, height: 100 });
+  const a = frame(),
+    b = frame(),
+    diff = frame();
+  for (let i = 0; i < 10000; i++) {
+    a.data[4 * i] = (i % 2) * 255;
+    b.data[4 * i] = i % 100 < 10 && i < 1000 ? 0 : a.data[4 * i];
+  }
+  assert.ok(compare(a, b, diff, [0, 0, 100, 100], 0.025).pass);
+  assert.ok(!compare(a, b, diff, [0, 0, 10, 10], 0.08).pass);
+});

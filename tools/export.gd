@@ -11,6 +11,10 @@ func own_children(node, room):
 func measure(node, parent_transform, stats):
 	var t = parent_transform * node.transform
 	if node is MeshInstance3D:
+		for i in node.mesh.get_surface_count():
+			var mat = node.mesh.surface_get_material(i)
+			if mat is BaseMaterial3D and mat.albedo_texture != null:
+				stats.textured += 1
 		var faces = node.mesh.get_faces()
 		stats.triangles += faces.size() / 3
 		for v in faces:
@@ -84,10 +88,10 @@ func _initialize():
 			if not is_equal_approx(node.fov, e.components.Camera.fov):
 				return
 		elif e.components.has("Model"):
-			var stats = {"triangles":0,"low":Vector3.INF,"high":-Vector3.INF}
+			var stats = {"textured":0,"triangles":0,"low":Vector3.INF,"high":-Vector3.INF}
 			measure(node, Transform3D.IDENTITY, stats)
 			var g = expected.geometry
-			if stats.triangles == 0 or stats.triangles != g.triangles or not stats.low.is_equal_approx(vec(g.min)) or not stats.high.is_equal_approx(vec(g.max)):
+			if stats.textured != g.textured or stats.triangles == 0 or stats.triangles != g.triangles or not stats.low.is_equal_approx(vec(g.min)) or not stats.high.is_equal_approx(vec(g.max)):
 				push_error("Geometry mismatch on " + e.id)
 				return
 		else:

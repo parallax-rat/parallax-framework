@@ -31,7 +31,9 @@ Green marks the foundation preview. Blue marks planned work.
 - [x] Unit tests, browser bundle and CI definition
 - [x] Static unlit external GLB registry with missing-file checks and license metadata
 - [x] Native export job for Linux CI
-- [ ] Browser screenshot comparisons and Windows/macOS verification
+- [x] Browser and Godot screenshot comparison for the sample room
+- [x] Embedded PNG and JPEG base-color maps
+- [ ] Windows and macOS verification
 - [ ] Versioned distribution and migration fixtures
 
 **Acceptance:** A fresh checkout can reproduce the sample on both engines. Before declaring a stable release, repeat on Windows, macOS and Linux with an external asset.

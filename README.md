@@ -4,7 +4,7 @@
 
 [Setup and reference](docs/guide.md) · [Roadmap](docs/roadmap.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
 
-**0.2.0 · Phase 1 preview** • Node 24 • Godot 4.8 • TypeScript
+**0.3.0 · Phase 1 preview** • Node 24 • Godot 4.8 • TypeScript
 
 Parallax gives new games a common scene format. Change a dimension in JSON and both engines receive the same edit. The included Relay room uses 29 boxes, five shared materials, a GLB beacon and a perspective camera. It has no external art dependencies.
 
@@ -31,7 +31,7 @@ npm run check
 npm run dev
 ```
 
-Open the local URL printed by Vite. Expect a dark corridor with mint rails, amber floor markings and a crate on the left. Stop with Ctrl+C or use another terminal for the next commands.
+Open the local URL printed by Vite. Expect a dark corridor with mint rails, amber floor markings, a crate on the left and a multicolored beacon on the right. Stop with Ctrl+C or use another terminal for the next commands.
 
 ```sh
 npm run audit
@@ -58,8 +58,8 @@ The scaffold copies the current scene and toolchain. It includes project instruc
 | Supported now | Planned |
 | --- | --- |
 | One flat scene, stable IDs, positions and rotations | Hierarchy, prefabs, multiple scenes |
-| Boxes, shared colors and static unlit GLBs | Textures, animation, lighting |
+| Boxes and unlit GLBs with embedded PNG or JPEG | PBR, animation, lighting |
 | One perspective camera | Controllers, collision, interactions |
-| Native scene export and structural checks | Cinematics, visual tests, incremental updates |
+| Native export, structural and [visual tests](docs/visual.md) | Cinematics, incremental updates |
 
 Arbitrary Three.js scripts, GLSL and existing games require adaptation. Unknown components fail validation. See the [model import guide](docs/models.md) for the supported GLB subset. Gameplay conversion remains future work. Read the [five-phase roadmap](docs/roadmap.md) for acceptance criteria.

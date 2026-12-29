@@ -2,7 +2,7 @@
 
 [Guide](guide.md) · [Example scene](../game/scene.json) · [Supported components](../schemas/compatibility.json)
 
-The mint beacon in Relay is an eight-triangle model authored for this repository. Use it to check the pipeline before bringing in your own art. Both engines read the same binary. No Blender installation is required.
+The multicolored beacon in Relay is an eight-triangle model authored for this repository. Use it to check the pipeline before bringing in your own art. Both engines read the same binary. No Blender installation is required.
 
 ## Add a second model
 
@@ -33,14 +33,14 @@ The mint beacon in Relay is an eight-triangle model authored for this repository
 
 ## Preparing art
 
-Use a single glTF 2.0 binary scene with an embedded buffer. Export triangle meshes with opaque KHR_materials_unlit materials and solid base colors. Apply transforms as needed in your modeling tool. Keep local origins meaningful and model in meters. Avoid unused vertices. Name files using lowercase ASCII letters, digits, underscores and hyphens, starting with a letter and ending in .glb. No subdirectories, network paths or symlinks. Keep unrelated models outside game/models because Vite collects the folder.
+Use a single glTF 2.0 binary scene with an embedded buffer. Export triangle meshes with opaque KHR_materials_unlit materials and solid base colors or an embedded PNG or JPEG base-color map using TEXCOORD_0. Apply transforms as needed in your modeling tool. Keep local origins meaningful and model in meters. Avoid unused vertices. Name files using lowercase ASCII letters, digits, underscores and hyphens, starting with a letter and ending in .glb. No subdirectories, network paths or symlinks. Keep unrelated models outside game/models because Vite collects the folder.
 
-The first version excludes PBR shading, textures, vertex colors, cameras, animation, skinning, morph targets, compression extensions and external resources. Preserve source art. Discuss a new mapping before accepting any fidelity loss. The license and credit fields are declarations. Validation checks presence only.
+This profile excludes PBR shading, normal, emissive, occlusion and metallic-roughness maps, vertex colors, cameras, animation, skinning, morph targets, compression extensions and external resources. Preserve source art. Discuss a new mapping before accepting any fidelity loss. The license and credit fields are declarations. Validation checks presence only.
 
 ## What the checks prove
 
 The CLI checks the container and supported features before Khronos validation and Three.js loading. Registered files are checked even if unused. The browser runs the container and feature checks. Use the CLI for full validation. Use trusted assets only.
 
-For each instance the exporter writes the validated bytes as a .glb.bin staging file to avoid editor auto-import. Godot reads them with GLTFDocument, saves owned descendants in main.tscn, reloads the scene and compares rendered triangle count and world-space vertex bounds to the Three.js instance. The outer Node3D preserves the entity transform. Child naming, individual vertex correspondence, material appearance and exact pixel parity are outside these checks.
+For each instance the exporter writes the validated bytes as a .glb.bin staging file to avoid editor auto-import. Godot reads them with GLTFDocument, saves owned descendants in main.tscn, reloads the scene and compares textured surface count, triangle count and world-space vertex bounds to the Three.js instance. The outer Node3D preserves the entity transform. Child naming, individual vertex correspondence, material appearance and exact pixel parity are outside these checks.
 
 If a geometry comparison fails, check for loose vertices, degenerates and negative scales. Inspect input.json for expected bounds. Keep the failed export and report a minimal reproducible asset with both engine versions.
