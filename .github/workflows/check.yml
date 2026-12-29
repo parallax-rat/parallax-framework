@@ -54,17 +54,18 @@ jobs:
           export CHROME_BIN="$(command -v google-chrome)"
           npm run scaffold -- studio_ci --studio
           cd ../studio_ci
+          echo "STUDIO_BUILDS=$PWD/builds" >> "$GITHUB_ENV"
           npm ci
           xvfb-run -a -s "-screen 0 1280x720x24" npm run test:visual
           node --input-type=module -e 'import fs from "node:fs";const p="game/scene.json";const scene=JSON.parse(fs.readFileSync(p));scene.environment.toneMapping="aces";fs.writeFileSync(p,JSON.stringify(scene))'
           xvfb-run -a -s "-screen 0 1280x720x24" npm run test:visual
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && env.STUDIO_BUILDS != ''
         with:
           name: studio-comparison
           retention-days: 14
           path: |
-            ../studio_ci/builds/*/three.png
-            ../studio_ci/builds/*/godot.png
-            ../studio_ci/builds/*/diff.png
-            ../studio_ci/builds/*/visual.json
+            ${{ env.STUDIO_BUILDS }}/*/three.png
+            ${{ env.STUDIO_BUILDS }}/*/godot.png
+            ${{ env.STUDIO_BUILDS }}/*/diff.png
+            ${{ env.STUDIO_BUILDS }}/*/visual.json
