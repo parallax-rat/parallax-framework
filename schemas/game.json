@@ -2,7 +2,7 @@
   "type": "object",
   "properties": {
     "version": {
-      "enum": ["1.0.0", "1.1.0", "1.2.0"]
+      "enum": ["1.0.0", "1.1.0", "1.2.0", "1.3.0"]
     },
     "id": {
       "type": "string",
@@ -257,6 +257,139 @@
         }
       },
       "required": ["ambient", "intensity", "exposure", "toneMapping"],
+      "additionalProperties": false
+    },
+    "gameplay": {
+      "type": "object",
+      "properties": {
+        "speed": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 0.6
+        },
+        "reach": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 4
+        },
+        "actors": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,62}$"
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "enum": ["solid", "pickup"]
+                  }
+                },
+                "required": ["type"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "enum": ["door", "exit"]
+                  },
+                  "requires": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,62}$"
+                  }
+                },
+                "required": ["type", "requires"],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "prefabs": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,62}$"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "offset": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number",
+                    "minimum": -10000,
+                    "maximum": 10000
+                  }
+                },
+                "size": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 10000
+                  }
+                },
+                "material": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,62}$"
+                }
+              },
+              "required": ["offset", "size", "material"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "instances": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,62}$"
+              },
+              "prefab": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,62}$"
+              },
+              "position": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                }
+              }
+            },
+            "required": ["id", "prefab", "position"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "speed",
+        "radius",
+        "reach",
+        "actors",
+        "prefabs",
+        "instances"
+      ],
       "additionalProperties": false
     }
   },

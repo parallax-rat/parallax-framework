@@ -38,6 +38,8 @@ try {
     renderer.render(scene, camera);
   }
   draw();
+  if (game.gameplay && !new URLSearchParams(location.search).has("capture"))
+    (await import("./browser-play")).start(game, scene, camera, renderer);
   window.addEventListener("resize", draw);
 } catch (e) {
   document.body.textContent = String(e);

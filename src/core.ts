@@ -1,9 +1,11 @@
+import { expand, session, type Gameplay } from "./play";
 import Ajv from "ajv";
 import schema from "../schemas/game.json";
 export type Vec = [number, number, number];
 type Light = { color: string; intensity: number; shadows: boolean };
 export type Game = {
-  version: "1.0.0" | "1.1.0" | "1.2.0";
+  version: "1.0.0" | "1.1.0" | "1.2.0" | "1.3.0";
+  gameplay?: Gameplay;
   environment?: {
     ambient: string;
     intensity: number;
@@ -40,6 +42,7 @@ export function parse(input: unknown) {
     throw Error("Models require 1.1.0");
   if (
     input.version !== "1.2.0" &&
+    input.version !== "1.3.0" &&
     (input.environment ||
       Object.values(input.materials).some((m) => typeof m !== "string") ||
       input.entities.some((e) =>
@@ -47,9 +50,11 @@ export function parse(input: unknown) {
       ))
   )
     throw Error("Lighting requires 1.2.0");
+  const game = expand(input);
+  if (!validate(game)) throw Error(JSON.stringify(validate.errors));
   const ids = new Set<string>();
   let cameras = 0;
-  for (const { id, components: c } of input.entities) {
+  for (const { id, components: c } of game.entities) {
     if (ids.has(id)) throw Error("Duplicate ID " + id);
     ids.add(id);
     if ("Camera" in c) cameras++;
@@ -60,5 +65,6 @@ export function parse(input: unknown) {
       throw Error("Missing material for " + id);
   }
   if (cameras !== 1) throw Error("Expected exactly one camera");
-  return input;
+  if (game.gameplay) session(game);
+  return game;
 }

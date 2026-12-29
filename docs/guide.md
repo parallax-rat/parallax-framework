@@ -70,7 +70,9 @@ GitHub Actions runs check, audit and a headless Godot 4.8 export on Linux. The V
 5. Run npm run check and npm run export:godot. Expect 32 nodes. Open the new main.tscn and inspect step under the root. Match the camera preview to the browser at the same aspect ratio.
 6. For a failure test change side on the new step to missing. Validation must identify step. Restore side and rerun before committing.
 
-## Format 1.2.0
+## Format 1.3.0
+
+[Playable scenes](gameplay.md) add a gameplay block, box prefabs and interaction roles. Earlier scene versions remain valid.
 
 See [Lighting studio](lighting.md) for optional environment, PBR material objects and light components.
 

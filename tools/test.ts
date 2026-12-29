@@ -253,3 +253,57 @@ test("reject invalid tone mapper", () => {
     parse({ ...s, environment: { ...s.environment, toneMapping: "unknown" } }),
   );
 });
+
+import { puzzle } from "./puzzle.mjs";
+import { session } from "../src/play";
+test("prefab expansion is stable and leaves the authoring data unchanged", () => {
+  const raw = puzzle("bay");
+  const game = parse(raw);
+  assert.deepEqual(parse(game), game);
+  assert.deepEqual(parse(raw), game);
+  assert.equal(game.entities.filter((e) => e.id.includes("_bay_")).length, 20);
+});
+test("solid actors stop even a large movement", () => {
+  const s = session(parse(puzzle("bay")));
+  s.move(0, -25);
+  assert.equal(s.state.z, -1.5);
+  s.use();
+  assert.deepEqual(s.events, ["locked:hatch"]);
+});
+test("restore refuses foreign and malformed saves", () => {
+  const s = session(parse(puzzle("bay")));
+  const initial = s.save();
+  for (const patch of [
+    { scene: "other" },
+    { opened: ["hatch"] },
+    { inventory: ["hatch"] },
+    { z: -2 },
+    { x: null },
+    { complete: "yes" },
+  ]) {
+    assert.throws(() =>
+      s.restore(JSON.stringify({ ...JSON.parse(initial), ...patch })),
+    );
+    assert.deepEqual(s.state, JSON.parse(initial));
+  }
+});
+test("door requires an existing pickup", () => {
+  const game = parse(puzzle("bay"));
+  game.gameplay!.actors.hatch = { type: "door", requires: "left" };
+  assert.throws(() => parse(game), /requirement/);
+});
+test("collisions require aligned boxes", () => {
+  const game = parse(puzzle("bay"));
+  game.entities.find((e) => e.id === "hatch")!.rotation[1] = 45;
+  assert.throws(() => parse(game), /axis-aligned/);
+});
+test("pickup is one-shot, restart clears inventory", () => {
+  const s = session(parse(puzzle("bay")));
+  s.move(0, -3);
+  s.move(-1, 0);
+  s.use();
+  s.use();
+  assert.deepEqual(s.events, ["pickup:badge"]);
+  s.restart();
+  assert.deepEqual(s.state.inventory, []);
+});
